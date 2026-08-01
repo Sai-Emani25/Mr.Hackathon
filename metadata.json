@@ -1,0 +1,6 @@
+{
+  "name": "Mr. Hackathon",
+  "description": "Discover, track, and manage hackathons globally with AI strategic copilot advice, deadline tracking, tech stack recommendations, and pitch generators.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
