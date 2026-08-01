@@ -36,7 +36,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </span>
               </div>
               <p className="text-[11px] text-slate-400 hidden sm:block">
-                Global Discovery, Deadline Tracker & AI Copilot
+                India & Global Virtual Hackathons, Tracker & AI Copilot
               </p>
             </div>
           </div>

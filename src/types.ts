@@ -79,9 +79,10 @@ export interface MilestoneProgress {
 export interface ReminderNotification {
   id: string;
   label: string;
-  date: string; // YYYY-MM-DD or ISO
-  hoursBeforeDeadline: number;
+  date: string; // YYYY-MM-DD or ISO timestamp
+  hoursBeforeDeadline?: number;
   active: boolean;
+  triggered?: boolean;
 }
 
 export interface TrackedHackathon {

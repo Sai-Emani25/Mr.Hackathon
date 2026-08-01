@@ -13,7 +13,7 @@ interface HackathonExplorerProps {
 
 const PLATFORMS: (PlatformType | 'All')[] = ['All', 'Devpost', 'Unstop', 'Hack2skill', 'MLH', 'DoraHacks', 'ETHGlobal', 'Kaggle', 'Taikai'];
 const DOMAINS: (DomainType | 'All')[] = ['All', 'AI/ML', 'Web3', 'FinTech', 'Cybersecurity', 'Cloud/DevOps', 'Open Source', 'HealthTech', 'Gaming', 'Mobile', 'Social Impact'];
-const REGIONS: (RegionType | 'All')[] = ['All', 'Global', 'North America', 'Europe', 'Asia Pacific', 'India', 'USA', 'Latin America', 'Middle East & Africa'];
+const REGIONS: (RegionType | 'All')[] = ['All', 'India', 'Global', 'Asia Pacific'];
 const MODES: (ModeType | 'All')[] = ['All', 'Virtual/Global', 'In-Person', 'Hybrid'];
 
 export const HackathonExplorer: React.FC<HackathonExplorerProps> = ({
@@ -146,13 +146,13 @@ export const HackathonExplorer: React.FC<HackathonExplorerProps> = ({
             <div>
               <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-semibold mb-3">
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                <span>Aggregating Devpost, Unstop, Hack2skill, DoraHacks, MLH & More</span>
+                <span>India & Global Virtual Hackathons • Devpost, Unstop, Hack2skill, DoraHacks & More</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                Discover Global Hackathons
+                Discover Hackathons in India & Online Worldwide
               </h1>
               <p className="mt-1.5 text-sm text-slate-400 max-w-2xl">
-                Filter by platform, domain, region, and prize pool. Track deadlines, export milestones to calendar, and generate winning AI pitches.
+                Curated exclusively for hackathons in India and virtual/online events around the globe. Track deadlines, export milestones, and generate winning AI pitches with Mr. Hackathon.
               </p>
             </div>
 

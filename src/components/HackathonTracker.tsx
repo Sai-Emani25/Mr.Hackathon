@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Hackathon, TrackedHackathon, MilestoneProgress } from '../types';
+import { Hackathon, TrackedHackathon, MilestoneProgress, ReminderNotification } from '../types';
 import { getTimeRemaining, downloadICSFile, generateGoogleCalendarUrl, formatDateTimeString } from '../utils/calendar';
+import { Reminders } from './Reminders';
 import { BookmarkCheck, Calendar, Clock, CheckCircle2, Circle, Sparkles, Download, ExternalLink, Bell, Trash2, Edit3, ShieldAlert, ArrowRight, Trophy, CheckSquare, Plus } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -21,12 +22,48 @@ export const HackathonTracker: React.FC<HackathonTrackerProps> = ({
   onOpenCopilotFor,
   onDiscoverMore,
 }) => {
-  // Real-time ticking timer trigger
+  const [activeReminderHackathonId, setActiveReminderHackathonId] = useState<string | null>(null);
+
+  // Real-time ticking timer trigger & notification checker
   const [, setTick] = useState(0);
   useEffect(() => {
-    const interval = setInterval(() => setTick(t => t + 1), 1000);
+    const interval = setInterval(() => {
+      setTick(t => t + 1);
+
+      // Check if any active reminders have reached their timestamp
+      const now = Date.now();
+      Object.values(trackedMap).forEach(tracked => {
+        if (!tracked.reminders || tracked.reminders.length === 0) return;
+        const matchingHackathon = hackathons.find(h => h.id === tracked.hackathonId);
+        if (!matchingHackathon) return;
+
+        let modified = false;
+        const updatedReminders = tracked.reminders.map(rem => {
+          if (rem.active && !rem.triggered) {
+            const remTime = new Date(rem.date).getTime();
+            if (!isNaN(remTime) && remTime <= now) {
+              modified = true;
+              // Trigger Browser Notification if permitted
+              if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+                new Notification(`🚨 Submission Deadline Reminder: ${matchingHackathon.title}`, {
+                  body: rem.label || `Deadline approaches: ${formatDateTimeString(matchingHackathon.submissionDeadline)}`,
+                  icon: '/favicon.ico',
+                });
+              }
+              return { ...rem, triggered: true };
+            }
+          }
+          return rem;
+        });
+
+        if (modified) {
+          onUpdateTracked(tracked.hackathonId, { reminders: updatedReminders });
+        }
+      });
+    }, 5000);
+
     return () => clearInterval(interval);
-  }, []);
+  }, [trackedMap, hackathons, onUpdateTracked]);
 
   // Filter hackathons that are in trackedMap
   const trackedHackathons = hackathons.filter(h => !!trackedMap[h.id]);
@@ -288,6 +325,17 @@ export const HackathonTracker: React.FC<HackathonTrackerProps> = ({
                       </a>
                     </div>
 
+                    {/* Manage Push Notification Reminders Button */}
+                    <button
+                      onClick={() => setActiveReminderHackathonId(activeReminderHackathonId === hackathon.id ? null : hackathon.id)}
+                      className="w-full py-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5"
+                    >
+                      <Bell className="w-3.5 h-3.5 text-amber-400" />
+                      <span>
+                        Push Reminders ({(tracked?.reminders || []).filter(r => r.active).length} Active)
+                      </span>
+                    </button>
+
                     {/* AI Strategy Button */}
                     <button
                       onClick={() => onOpenCopilotFor(hackathon)}
@@ -298,6 +346,21 @@ export const HackathonTracker: React.FC<HackathonTrackerProps> = ({
                     </button>
                   </div>
                 </div>
+
+                {/* Expandable Push Reminders Panel */}
+                {activeReminderHackathonId === hackathon.id && (
+                  <div className="pt-3 border-t border-slate-800">
+                    <Reminders
+                      hackathon={hackathon}
+                      tracked={tracked}
+                      onUpdateReminders={(id, updatedReminders) => {
+                        onUpdateTracked(id, { reminders: updatedReminders });
+                      }}
+                      isOpen={true}
+                      onClose={() => setActiveReminderHackathonId(null)}
+                    />
+                  </div>
+                )}
               </div>
             );
           })}
